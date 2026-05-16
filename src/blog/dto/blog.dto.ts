@@ -9,5 +9,3 @@ export class BlogDto {
   @IsString()
   content: string;
 }
-
-export type Blog = BlogDto & { id: string };

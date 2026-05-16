@@ -6,6 +6,13 @@
     "deleteOutDir": true,
     "plugins": [
       "@nestjs/swagger/plugin"
+    ],
+    "assets": [
+      {
+        "include": "../public/**/*",
+        "outDir": "dist",
+        "watchAssets": true
+      }
     ]
   }
 }

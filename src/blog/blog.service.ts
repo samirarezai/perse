@@ -1,47 +1,46 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { uuid } from 'uuidv4';
-import { Blog, BlogDto } from './dto/blog.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { BlogDto } from './dto/blog.dto';
+import { Blog } from './schema/blog.schema';
 
 @Injectable()
 export class BlogService {
-  private readonly blogs: Blog[] = [];
+  constructor(
+    @InjectModel(Blog.name)
+    private readonly blogModel: Model<Blog>,
+  ) {}
 
-  createBlog(blog: BlogDto): Blog {
-    const newBlog: Blog = {
-      id: uuid(),
-      ...blog,
-    };
-    this.blogs.push(newBlog);
-    return newBlog;
+  async getBlogs(): Promise<Blog[]> {
+    return this.blogModel.find().exec();
+  }
+  async createBlog(blog: BlogDto): Promise<Blog> {
+    const newBlog = new this.blogModel(blog);
+    return await newBlog.save();
   }
 
-  getBlog(id: string): Blog {
-    const blog = this.blogs.find((blog) => blog.id === id);
+  async getBlog(id: string): Promise<Blog> {
+    const blog = await this.blogModel.findById(id).exec();
     if (!blog) {
       throw new NotFoundException('Blog not found');
     }
     return blog;
   }
 
-  getBlogs(): Blog[] {
-    return this.blogs;
-  }
-
-  updateBlog(id: string, blog: BlogDto): Blog {
-    const index = this.blogs.findIndex((blog) => blog.id === id);
-    if (index === -1) {
+  async updateBlog(id: string, blog: BlogDto): Promise<Blog> {
+    const updated = await this.blogModel
+      .findByIdAndUpdate(id, blog, { new: true })
+      .exec();
+    if (!updated) {
       throw new NotFoundException('Blog not found');
     }
-    const updated: Blog = { id: id, ...blog };
-    this.blogs[index] = updated;
     return updated;
   }
 
-  deleteBlog(id: string): void {
-    const index = this.blogs.findIndex((blog) => blog.id === id);
-    if (index === -1) {
+  async deleteBlog(id: string): Promise<void> {
+    const deleted = await this.blogModel.findByIdAndDelete(id).exec();
+    if (!deleted) {
       throw new NotFoundException('Blog not found');
     }
-    this.blogs.splice(index, 1);
   }
 }

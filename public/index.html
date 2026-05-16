@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blog</title>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 42rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+      }
+      h1 {
+        margin-bottom: 1.5rem;
+      }
+      form {
+        display: grid;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+        padding: 1rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 0.5rem;
+        font: inherit;
+      }
+      button {
+        justify-self: start;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 1rem;
+      }
+      li {
+        padding: 1rem;
+        border: 1px solid #eee;
+        border-radius: 8px;
+      }
+      li.empty {
+        color: #666;
+        border-style: dashed;
+      }
+      li strong {
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+      li p {
+        margin: 0 0 0.75rem;
+        color: #333;
+      }
+      li button {
+        font-size: 0.875rem;
+        color: #b00020;
+        border: 1px solid #fcc;
+        background: #fff5f5;
+        border-radius: 4px;
+      }
+      .htmx-request form {
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Blog</h1>
+
+    <form
+      hx-post="/blog/ui"
+      hx-target="#blog-list"
+      hx-swap="beforeend"
+      hx-on::after-request="if(event.detail.successful) this.reset()"
+    >
+      <input name="title" placeholder="Title" required />
+      <textarea name="content" placeholder="Content" rows="4" required></textarea>
+      <button type="submit">Add post</button>
+    </form>
+
+    <ul
+      id="blog-list"
+      hx-get="/blog/ui/list"
+      hx-trigger="load"
+      hx-swap="innerHTML"
+    ></ul>
+  </body>
+</html>
